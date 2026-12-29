@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-test-and-offline-slo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install native build dependencies (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake clang pkg-config perl
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy workspace (zero unwrap/expect)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Verify decoupled crate boundaries
+        run: |
+          cargo check -p knowhub-app --all-targets
+          cargo check -p knowhub-gateway --all-targets
+
+      - name: Run full workspace unit & 12-chapter black-box tests (100% offline)
+        run: cargo test --workspace
+
+      - name: Run offline Pingora SLO & failover verification suite
+        run: python3 scripts/run_offline_benchmarks.py --profile debug --verify-only

@@ -1,0 +1,66 @@
+name: knowhub-v1
+
+services:
+  knowhub-stable:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: knowhub:1.0.0
+    environment:
+      KNOWHUB_ROLE: app
+      KNOWHUB_ENV: prod
+      KNOWHUB_BIND: 0.0.0.0:8081
+      KNOWHUB_DATABASE_URL: sqlite:///app/data/stable.db?mode=rwc
+      KNOWHUB_SEARCH_INDEX_DIR: /app/data/search-stable
+      KNOWHUB_JWT_SECRET: ${KNOWHUB_JWT_SECRET:-prod-replace-me-with-at-least-32-random-bytes}
+      KNOWHUB_UPSTREAM_MAX_RETRIES: "2"
+    volumes:
+      - stable_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/readyz"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    stop_grace_period: 15s
+
+  knowhub-canary:
+    image: knowhub:1.0.0
+    environment:
+      KNOWHUB_ROLE: app
+      KNOWHUB_ENV: prod
+      KNOWHUB_BIND: 0.0.0.0:8082
+      KNOWHUB_DATABASE_URL: sqlite:///app/data/canary.db?mode=rwc
+      KNOWHUB_SEARCH_INDEX_DIR: /app/data/search-canary
+      KNOWHUB_JWT_SECRET: ${KNOWHUB_JWT_SECRET:-prod-replace-me-with-at-least-32-random-bytes}
+      KNOWHUB_UPSTREAM_MAX_RETRIES: "3"
+    volumes:
+      - canary_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/readyz"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    stop_grace_period: 15s
+
+  knowhub-gateway:
+    image: knowhub:1.0.0
+    depends_on:
+      knowhub-stable:
+        condition: service_healthy
+      knowhub-canary:
+        condition: service_healthy
+    environment:
+      KNOWHUB_ROLE: gateway
+      KNOWHUB_GATEWAY_BIND: 0.0.0.0:8080
+      KNOWHUB_STABLE_UPSTREAMS: knowhub-stable:8081
+      KNOWHUB_CANARY_UPSTREAMS: knowhub-canary:8082
+      KNOWHUB_CANARY_WEIGHT: "10"
+    ports:
+      - "8080:8080"
+    stop_grace_period: 15s
+
+volumes:
+  stable_data:
+  canary_data:
