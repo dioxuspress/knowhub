@@ -1,0 +1,238 @@
+version: "0.1"
+meta:
+  slug: "arch"
+  title: "`knowhub` v1.0.0 — Production Rust Microservice & Pingora 0.9 Edge Gateway"
+  subtitle: "3-Crate Zero-`unwrap()` Workspace (`knowhub-gateway` · `knowhub-app` · `knowhub`): Pingora Active Failover -> Tower Edge Governance -> Axum + SQLx/SeaORM + Tantivy NRT + Dioxus 0.7 SSR"
+  domain: "Rust Backend & Edge Gateway"
+  stack: "Rust 2024 · Pingora 0.9 · Axum 0.8 · Tower 0.5 · SQLx/SeaORM · Tantivy 0.27 · Dioxus 0.7 SSR"
+  forbidden:
+    - "TODO"
+    - "TBD"
+    - "M2 Max"
+    - "M3 Max"
+theme:
+  preset: "editorial-light"
+canvas:
+  width: 1520
+  padding: 36
+diagram:
+  kind: "arch"
+  layers:
+    - id: "edge"
+      name: "Edge Gateway & Canary (Pingora 0.9)"
+      tone: "blue"
+      height_weight: 1.05
+      nodes:
+        - id: "edge_clients"
+          title: "Clients, Browsers & Probes"
+          subtitle: "HTTP/1.1 · H2 · SSE · WebSocket"
+          shape: "card"
+          icon: "browser"
+          col: 0.0
+          span: 3.3
+        - id: "pingora_gw"
+          title: "`KnowhubEdgeGateway` (Pingora 0.9)"
+          subtitle: "XFF Hardening · H2 Cookie Coalesce · 301"
+          shape: "gateway"
+          icon: "cloudflare"
+          col: 4.35
+          span: 3.3
+          featured: true
+        - id: "canary_probe"
+          title: "Active `/readyz` Canary Router"
+          subtitle: "Stable vs Canary · 1.23 ms Failover"
+          shape: "card"
+          icon: "observability"
+          col: 8.7
+          span: 3.3
+    - id: "transport"
+      name: "Governance, Routing & Auth (`knowhub-app`)"
+      tone: "purple"
+      height_weight: 1.1
+      nodes:
+        - id: "tower_edge"
+          title: "`EdgeGovernanceLayer` (Tower 0.5)"
+          subtitle: "Lock-Free Token Bucket · Shed 503 · 504"
+          shape: "gateway"
+          icon: "rust"
+          col: 0.0
+          span: 3.6
+          featured: true
+        - id: "axum_api"
+          title: "Axum 0.8 Zero-Copy API & Extractors"
+          subtitle: "`ValidatedJson` · Idempotency · CAS · RFC 9457"
+          shape: "card"
+          icon: "api"
+          col: 4.2
+          span: 3.6
+          featured: true
+        - id: "auth_tls"
+          title: "Argon2id / JWT Rotation & Rustls"
+          subtitle: "Replay Family Revoke · RBAC · `aws-lc-rs`"
+          shape: "card"
+          icon: "auth"
+          col: 8.4
+          span: 3.6
+    - id: "services"
+      name: "Streaming, SSR, Breaker & Telemetry"
+      tone: "teal"
+      height_weight: 1.1
+      nodes:
+        - id: "stream_hub"
+          title: "SSE & WebSocket Hub"
+          subtitle: "`Last-Event-ID` · `Lagged` Self-Heal"
+          shape: "queue"
+          icon: "api"
+          col: 0.0
+          span: 2.7
+        - id: "portal_ssr"
+          title: "Dioxus 0.7 SSR Portal"
+          subtitle: "`wasm-unsafe-eval` CSP · XSS Safe"
+          shape: "macro"
+          icon: "wasm"
+          col: 3.1
+          span: 2.7
+        - id: "upstream_cb"
+          title: "Resilient `reqwest` Client"
+          subtitle: "Idempotent Retry · 3-State Breaker"
+          shape: "card"
+          icon: "rust"
+          col: 6.2
+          span: 2.7
+        - id: "telemetry"
+          title: "W3C Trace & Telemetry"
+          subtitle: "Low-Card `/metrics` · 0 Slow Polls"
+          shape: "card"
+          icon: "observability"
+          col: 9.3
+          span: 2.7
+    - id: "storage"
+      name: "Hybrid Storage & NRT Search (`knowhub-app`)"
+      tone: "amber"
+      height_weight: 1.05
+      nodes:
+        - id: "sqlx_seaorm"
+          title: "SQLx + SeaORM Single-Pool Store"
+          subtitle: "SQLite WAL · Checksum Migrations · Keyset Cursor · Batch Tags"
+          shape: "database"
+          icon: "sqlite"
+          col: 0.0
+          span: 5.7
+          featured: true
+        - id: "tantivy_nrt"
+          title: "Tantivy 0.27 + Jieba Dedicated Writer"
+          subtitle: "Group-Commit ≤64 · Manual NRT Reload · CJK + Code Symbols"
+          shape: "database"
+          icon: "vector"
+          col: 6.3
+          span: 5.7
+          featured: true
+    - id: "delivery"
+      name: "SLO Harness & Delivery (`knowhub`)"
+      tone: "slate"
+      height_weight: 0.95
+      nodes:
+        - id: "isolated_slo"
+          title: "`IsolatedCluster` & `knowhub-bench`"
+          subtitle: "36 Offline Tests · Direct 1,468 req/s · Pingora 957 req/s (P99 68.1 ms)"
+          shape: "card"
+          icon: "terminal"
+          col: 0.0
+          span: 5.7
+        - id: "container_ci"
+          title: "Non-Root Docker Compose & Cross-Platform CI"
+          subtitle: "21 MiB Stripped Binary · Stable/Canary/GW · Ubuntu + macOS CI"
+          shape: "cloud"
+          icon: "docker"
+          col: 6.3
+          span: 5.7
+  edges:
+    - from: "edge_clients"
+      to: "pingora_gw"
+      label: "HTTP / H2 / WS"
+      kind: "main"
+      step: 1
+    - from: "pingora_gw"
+      to: "canary_probe"
+      label: "Lane Split"
+      kind: "normal"
+    - from: "canary_probe"
+      to: "pingora_gw"
+      label: "Fallback Stable"
+      kind: "error"
+      from_side: "top"
+      to_side: "top"
+    - from: "pingora_gw"
+      to: "tower_edge"
+      label: "Sanitized XFF"
+      kind: "main"
+      step: 2
+    - from: "tower_edge"
+      to: "axum_api"
+      label: "Permit + Trace"
+      kind: "main"
+      step: 3
+    - from: "axum_api"
+      to: "auth_tls"
+      label: "Bearer / RBAC"
+      kind: "normal"
+    - from: "axum_api"
+      to: "stream_hub"
+      label: "SSE / WS Hub"
+      kind: "normal"
+    - from: "axum_api"
+      to: "portal_ssr"
+      label: "SSR + Strict CSP"
+      kind: "main"
+      step: 4
+    - from: "axum_api"
+      to: "upstream_cb"
+      label: "Summarize Call"
+      kind: "normal"
+    - from: "auth_tls"
+      to: "telemetry"
+      label: "Auth + RED Span"
+      kind: "dashed"
+    - from: "upstream_cb"
+      to: "telemetry"
+      label: "W3C Traceparent"
+      kind: "dashed"
+    - from: "stream_hub"
+      to: "sqlx_seaorm"
+      label: "Article Context"
+      kind: "normal"
+    - from: "portal_ssr"
+      to: "sqlx_seaorm"
+      label: "CAS / Feed Query"
+      kind: "main"
+      step: 5
+    - from: "portal_ssr"
+      to: "tantivy_nrt"
+      label: "BM25 + Code Hit"
+      kind: "normal"
+    - from: "sqlx_seaorm"
+      to: "tantivy_nrt"
+      label: "Group-Commit"
+      kind: "main"
+      step: 6
+    - from: "sqlx_seaorm"
+      to: "isolated_slo"
+      label: "Ephemeral DB"
+      kind: "dashed"
+    - from: "tantivy_nrt"
+      to: "container_ci"
+      label: "Mmap Index Vol"
+      kind: "dashed"
+    - from: "isolated_slo"
+      to: "container_ci"
+      label: "SLO Gate Pass"
+      kind: "normal"
+  legend:
+    - kind: "main"
+      label: "Primary Request -> Edge Governance -> SSR/DB -> NRT Index"
+    - kind: "normal"
+      label: "Auth, Streaming, Upstream Circuit Breaker & Verification"
+    - kind: "dashed"
+      label: "W3C TraceContext, Ephemeral Storage & Persistence"
+    - kind: "error"
+      label: "Active /readyz Canary -> Stable Failover"
