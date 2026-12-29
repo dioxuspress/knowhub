@@ -1,0 +1,20 @@
+[package]
+name = "knowhub-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Decoupled Pingora 0.9 edge reverse proxy with /readyz active failover, deterministic canary routing, and forwarding header hardening."
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+pingora-core.workspace = true
+pingora-http.workspace = true
+pingora-load-balancing.workspace = true
+pingora-proxy.workspace = true
+tokio.workspace = true

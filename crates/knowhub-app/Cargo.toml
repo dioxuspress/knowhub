@@ -1,0 +1,44 @@
+[package]
+name = "knowhub-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Production Rust full-stack knowledge community & AI streaming service (Axum, Tower, SQLx/SeaORM, Tantivy, Rustls, Dioxus 0.7 SSR)."
+
+[lints]
+workspace = true
+
+[dependencies]
+argon2.workspace = true
+async-stream.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+dioxus.workspace = true
+dioxus-ssr.workspace = true
+futures-util.workspace = true
+jsonwebtoken.workspace = true
+pulldown-cmark.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+sea-orm.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+tantivy.workspace = true
+tantivy-jieba.workspace = true
+tokio.workspace = true
+tokio-metrics.workspace = true
+tokio-rustls.workspace = true
+tower.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio-tungstenite.workspace = true
